@@ -1,0 +1,11 @@
+{
+  "name": "websockets_tutorial",
+  "private": true,
+  "scripts": {
+    "start": "concurrently \"npm:start --prefix Backend\" \"npm:start --prefix Frontend\"",
+    "build": "npm run build --prefix Backend && npm run build --prefix Frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}
