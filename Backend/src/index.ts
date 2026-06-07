@@ -1,12 +1,16 @@
 import express from "express";
+import { createServer } from "http";
 import { WebSocketServer, WebSocket } from "ws";
+import createApiRoutes from "./routes";
+import { connectRedis } from "./redisClient";
 
 const app = express();
-const httpServer = app.listen(8080, () => {
-  console.log("WebSocket server running on port 8080");
-});
+app.use(express.json());
 
-const wss = new WebSocketServer({ server: httpServer });
+const server = createServer(app);
+const wss = new WebSocketServer({ server });
+
+app.use("/api", createApiRoutes(wss));
 
 wss.on("connection", function connection(socket) {
   socket.on("error", console.error);
@@ -34,3 +38,16 @@ wss.on("connection", function connection(socket) {
   console.log("server sent:", welcomeMessage);
   socket.send(welcomeMessage);
 });
+
+async function startServer() {
+  try {
+    await connectRedis();
+    server.listen(8080, () => {
+      console.log("HTTP + WebSocket server running on port 8080");
+    });
+  } catch (error) {
+    console.error("Failed to connect to Redis", error);
+  }
+}
+
+startServer();
